@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repuestos Amaya - Consultar Repuesto</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="icon" type="image/x-icon" href="img/Logotipo.png">
+</head>
+<body>
+
+    <header>
+        <div class="logo-contenedor">
+            <a href="index.html">
+                <img src="img/Logotipo.png" alt="Repuestos Amaya - Venta de Repuestos de Electrodomésticos" class="logo-img">
+            </a>
+        </div>
+
+        <nav class="menu-navegacion">
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="Quienes somos.html">Nosotros</a></li>
+                <li><a href="consulta.html" class="activo">Consultas</a></li>
+                <li><a href="donde estamos.html">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+     <main class="tarjeta-web">
+        <section class="bloque-contacto">
+            <h2> Realizar Consulta por Correo</h2>
+            <p>Indícanos los datos de tu electrodoméstico y te responderemos con la disponibilidad y precio del recambio.</p>
+
+            <form id="miFormulario" class="form-correo" onsubmit="enviarSilencioso(event)">
+                
+                <!-- PRIMERA FILA: NOMBRE Y APELLIDOS -->
+                <div class="form-fila">
+                    <div class="form-columna">
+                        <label for="nombre">Nombre:</label>
+                        <input type="text" id="nombre" placeholder="Ej: Juan" required>
+                    </div>
+                    <div class="form-columna">
+                        <label for="apellidos">Apellidos:</label>
+                        <input type="text" id="apellidos" placeholder="Ej: Pérez García" required>
+                    </div>
+                </div>
+
+                <!-- SEGUNDA FILA: TELÉFONO Y EMAIL (OPCIONAL) -->
+                <div class="form-fila">
+                    <div class="form-columna">
+                        <label for="telefono">Teléfono de Contacto:</label>
+                        <input type="tel" id="telefono" placeholder="Ej: 600112233" required>
+                    </div>
+                    <div class="form-columna">
+                        <label for="emailCliente">Correo Electrónico (opcional):</label>
+                        <input type="email" id="emailCliente" placeholder="Ej: cliente@gmail.com">
+                    </div>
+                </div>
+
+                <!-- DATOS DEL APARATO Y PIEZA -->
+                <div class="form-grupo" style="margin-bottom: 15px;">
+                    <label for="asunto">Electrodoméstico, Marca y Modelo exacto:</label>
+                    <input type="text" id="asunto" placeholder="Ej: Lavadora Balay 3TS883A / Olla Magefesa Star" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;" required>
+                </div>
+
+                <div class="form-grupo" style="margin-bottom: 15px;">
+                    <label for="mensaje">Pieza o repuesto que buscas:</label>
+                    <textarea id="mensaje" rows="4" placeholder="Describe la pieza que necesitas (ej: goma de escotilla, asa lateral, válvula...)" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;" required></textarea>
+                </div>
+
+                <button type="submit" id="btnEnviar" class="btn-gmail">Enviar Consulta</button>
+            </form>
+
+            <div id="mensajeExito" style="display: none; background-color: #e8f5e9; border: 2px solid #1b5e20; padding: 20px; border-radius: 8px; text-align: center; margin-top: 15px;">
+                <p style="color: #1b5e20; font-weight: bold; font-size: 18px; margin-bottom: 5px;">
+                     ¡Consulta enviada con éxito!
+                </p>
+                <p style="font-size: 15px; margin: 0; color: #333;">
+                    Hemos recibido tus datos en la tienda. Te responderemos lo antes posible.
+                </p>
+            </div>
+        </section>
+    </main>
+<div class="ondas-divisor">
+        <img src="img/pngwing.com - 2024-12-22T033217.861.png" alt="Ondas decorativas">
+    </div>
+    <footer>
+        <p>Repuestos Amaya &copy; 2026 - Negocio de barrio desde 1986</p>
+    </footer>
+
+   <script>
+    function enviarSilencioso(event) {
+        event.preventDefault();
+
+        var boton = document.getElementById("btnEnviar");
+        boton.innerText = "Enviando...";
+        boton.disabled = true;
+
+        var nombreVal = document.getElementById("nombre").value;
+        var apellidosVal = document.getElementById("apellidos").value;
+        var nombreCompleto = nombreVal + " " + apellidosVal;
+
+        var tlfVal = document.getElementById("telefono").value;
+        var emailVal = document.getElementById("emailCliente").value || "No facilitado";
+        var aparatoVal = document.getElementById("asunto").value;
+        var mensajeVal = document.getElementById("mensaje").value;
+
+        fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                access_key: "76315ef6-5de7-47df-8d26-e821a14b55c0",
+                subject: " Nueva Consulta: " + aparatoVal + " (" + nombreVal + ")",
+                from_name: "Web Repuestos Amaya",
+                replyto: emailVal !== "No facilitado" ? emailVal : undefined,
+                
+                // Pasamos los campos clave directamente en el JSON para que Web3Forms los renderice en una tabla limpia
+                "1. Cliente": nombreCompleto,
+                "2. Teléfono de Contacto": tlfVal,
+                "3. Email del Cliente": emailVal,
+                "4. Electrodoméstico / Modelo": aparatoVal,
+                "5. Pieza o repuesto solicitado": mensajeVal
+            })
+        })
+        .then(function(respuesta) {
+            if (respuesta.ok) {
+                document.getElementById("miFormulario").style.display = "none";
+                document.getElementById("mensajeExito").style.display = "block";
+            } else {
+                alert("Ocurrió un problema al enviar. Por favor vuelva a intentarlo.");
+                boton.innerText = "Enviar Consulta";
+                boton.disabled = false;
+            }
+        })
+        .catch(function(error) {
+            alert("Ocurrió un error de conexión.");
+            boton.innerText = "Enviar Consulta";
+            boton.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
